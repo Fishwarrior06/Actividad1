@@ -1,0 +1,158 @@
+﻿
+  Result 1
+
+  [aws-misc-no-exposing-plaintext-credentials][CRITICAL] Provider 'provider.aws' has an access key specified.
+  /src/main.tf:3
+
+
+       1 | provider "aws" {
+       2 |   region                      = "us-east-1"
+       3 |   access_key                  = "test"
+    string: "test"
+       4 |   secret_key                  = "test"
+       5 |   skip_credentials_validation = true
+       6 |   skip_metadata_api_check     = true
+
+  Legacy ID:  AWS044
+  Impact:     Exposing the credentials in the Terraform provider increases the risk of secret leakage
+  Resolution: Don't include access credentials in plain text
+
+  More Info:
+  - https://aquasecurity.github.io/tfsec/latest/checks/aws/misc/no-exposing-plaintext-credentials 
+  - https://registry.terraform.io/providers/hashicorp/aws/latest/docs#argument-reference 
+  - https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html 
+
+  Result 2
+
+  [aws-s3-enable-bucket-encryption][HIGH] Resource 'aws_s3_bucket.b' defines an unencrypted S3 bucket (missing server_side_encryption_configuration block).
+  /src/main.tf:12-14
+
+
+       9 |   }
+      10 | }
+      11 | 
+      12 | resource "aws_s3_bucket" "b" {
+      13 |   bucket = "devsecops-bucket"
+      14 | }
+
+  Legacy ID:  AWS017
+  Impact:     The bucket objects could be read if compromised
+  Resolution: Configure bucket encryption
+
+  More Info:
+  - https://aquasecurity.github.io/tfsec/latest/checks/aws/s3/enable-bucket-encryption 
+  - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket#enable-default-server-side-encryption 
+  - https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html 
+
+  Result 3
+
+  [aws-s3-enable-bucket-logging][MEDIUM] Resource 'aws_s3_bucket.b' does not have logging enabled.
+  /src/main.tf:12-14
+
+
+       9 |   }
+      10 | }
+      11 | 
+      12 | resource "aws_s3_bucket" "b" {
+      13 |   bucket = "devsecops-bucket"
+      14 | }
+
+  Legacy ID:  AWS002
+  Impact:     There is no way to determine the access to this bucket
+  Resolution: Add a logging block to the resource to enable access logging
+
+  More Info:
+  - https://aquasecurity.github.io/tfsec/latest/checks/aws/s3/enable-bucket-logging 
+  - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket 
+  - https://docs.aws.amazon.com/AmazonS3/latest/dev/ServerLogs.html 
+
+  Result 4
+
+  [aws-s3-enable-versioning][MEDIUM] Resource 'aws_s3_bucket.b' does not have versioning enabled
+  /src/main.tf:12-14
+
+
+       9 |   }
+      10 | }
+      11 | 
+      12 | resource "aws_s3_bucket" "b" {
+      13 |   bucket = "devsecops-bucket"
+      14 | }
+
+  Legacy ID:  AWS077
+  Impact:     Deleted or modified data would not be recoverable
+  Resolution: Enable versioning to protect against accidental/malicious removal or modification
+
+  More Info:
+  - https://aquasecurity.github.io/tfsec/latest/checks/aws/s3/enable-versioning 
+  - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket#versioning 
+  - https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html 
+
+  Result 5
+
+  [aws-s3-specify-public-access-block][MEDIUM] Resource aws_s3_bucket.b has no associated aws_s3_bucket_public_access_block.
+  /src/main.tf:12-14
+
+
+       9 |   }
+      10 | }
+      11 | 
+      12 | resource "aws_s3_bucket" "b" {
+      13 |   bucket = "devsecops-bucket"
+      14 | }
+
+  Legacy ID:  AWS098
+  Impact:     Public access policies may be applied to sensitive data buckets
+  Resolution: Define a aws_s3_bucket_public_access_block for the given bucket to control public access policies
+
+  More Info:
+  - https://aquasecurity.github.io/tfsec/latest/checks/aws/s3/specify-public-access-block 
+  - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_public_access_block#bucket 
+  - https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html 
+
+  Result 6
+
+  [general-secrets-sensitive-in-attribute][CRITICAL] Block 'provider.aws' includes a potentially sensitive attribute which is defined within the project.
+  /src/main.tf:4
+
+
+       1 | provider "aws" {
+       2 |   region                      = "us-east-1"
+       3 |   access_key                  = "test"
+       4 |   secret_key                  = "test"
+    string: "test"
+       5 |   skip_credentials_validation = true
+       6 |   skip_metadata_api_check     = true
+       7 |   endpoints {
+
+  Legacy ID:  GEN003
+  Impact:     Block attribute could be leaking secrets
+  Resolution: Don't include sensitive data in blocks
+
+  More Info:
+  - https://aquasecurity.github.io/tfsec/latest/checks/general/secrets/sensitive-in-attribute 
+  - https://www.terraform.io/docs/state/sensitive-data.html 
+
+  times
+  ------------------------------------------
+  disk i/o             25.96804ms
+  parsing HCL          5.4┬Ás
+  evaluating values    89.104┬Ás
+  running checks       20.884497ms
+
+  counts
+  ------------------------------------------
+  files loaded         1
+  blocks               2
+  modules              0
+
+  results
+  ------------------------------------------
+  critical             2
+  high                 1
+  medium               3
+  low                  0
+  ignored              0
+
+  6 potential problems detected.
+
