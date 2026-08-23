@@ -54,6 +54,10 @@ Dentro de este añade los contenidos de este link a tu [main.tf](https://github.
 
 ```docker run -d --name localstack -e LOCALSTACK_AUTH_TOKEN=$env:LOCALSTACK_AUTH_TOKEN -p 4566:4566 -p 4510-4559:4510-4559 localstack/localstack ```
 
+**Instala Ngrok via choco**
+
+```choco install ngrok```
+
 **1. Registrar tu token de autenticación en ngrok**
 
 ```ngrok config add-authtoken TU_NGROK_AUTH_TOKEN_AQUI```
